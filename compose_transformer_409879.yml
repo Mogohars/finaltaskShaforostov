@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      - USER=student_409879
+      - PASSWORD=409879
+      - POSTGRES_DB=meta
+      - POSTGRES_USER=student_409879
+      - POSTGRES_PASSWORD=409879
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d
+
+  trainer:
+    build:
+      context: ./src
+      dockerfile: Dockerfile
+    depends_on:
+      - postgres
+    volumes:
+      - ../project2-transformer-textcls:/work
+    working_dir: /work
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: meta
+      PGUSER: student_409879
+      PGPASSWORD: 409879
+    command: ["python", "src/train_transformer_textcls.py", "--data", "data/text_demo_p2.csv", "--epochs", "3"]
